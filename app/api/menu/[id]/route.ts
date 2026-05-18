@@ -1,28 +1,30 @@
-// app/api/menu/[id]/route.js
-import { PrismaClient } from "@prisma/client";
+import { NextResponse } from "next/server";
+import { getMenuItem } from "../../../lib/menu";
 
-const prisma = new PrismaClient();
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const parsed = parseInt(id, 10);
 
-export async function GET({ params }: { params: { id: string } }) {
-  const { id } = params; // Extract the 'id' from the URL parameter
+  if (Number.isNaN(parsed)) {
+    return NextResponse.json({ error: "Invalid id." }, { status: 400 });
+  }
 
   try {
-    const menuItem = await prisma.menuItem.findUnique({
-      where: { id: parseInt(id) },
-    });
-
-    if (!menuItem) {
-      return new Response(
-        JSON.stringify({ error: "Menu item not found." }),
+    const item = await getMenuItem(parsed);
+    if (!item) {
+      return NextResponse.json(
+        { error: "Menu item not found." },
         { status: 404 }
       );
     }
-
-    return new Response(JSON.stringify(menuItem), { status: 200 });
+    return NextResponse.json(item, { status: 200 });
   } catch (error) {
-    console.error(error);
-    return new Response(
-      JSON.stringify({ error: "Failed to fetch menu item." }),
+    console.error("/api/menu/[id] error", error);
+    return NextResponse.json(
+      { error: "Failed to fetch menu item." },
       { status: 500 }
     );
   }

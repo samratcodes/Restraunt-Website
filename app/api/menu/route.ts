@@ -1,27 +1,14 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { NextResponse } from "next/server";
+import { getMenu } from "../../lib/menu";
 
 export async function GET() {
   try {
-    console.log("📡 /api/menu called");
-
-    const menu = await prisma.menuItem.findMany();
-
-    console.log("✅ Menu data fetched from DB:");
-    console.log(menu);
-    console.log("🔢 Total items:", menu.length);
-
-    return new Response(JSON.stringify(menu), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    const menu = await getMenu();
+    return NextResponse.json(menu, { status: 200 });
   } catch (error) {
-    console.error("❌ Error fetching menu:");
-    console.error(error);
-
-    return new Response(
-      JSON.stringify({ error: "Failed to fetch menu items." }),
+    console.error("/api/menu error", error);
+    return NextResponse.json(
+      { error: "Failed to fetch menu items." },
       { status: 500 }
     );
   }

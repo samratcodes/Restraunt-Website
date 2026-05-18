@@ -1,24 +1,19 @@
-const { PrismaClient } = require("@prisma/client");
+import { PrismaClient } from "@prisma/client";
+import { MENU_ITEMS } from "../app/lib/menuData";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  // Clear old data
   await prisma.menuItem.deleteMany();
-
   await prisma.menuItem.createMany({
-    data: [
-      {
-        name: "Creamy Alfredo Pasta",
-        description:
-          "Fresh fettuccine pasta tossed in a rich and creamy Alfredo sauce, topped with parmesan cheese.",
-        price: 11.99,
-        imageUrl:
-          "https://images.pexels.com/photos/1437267/pexels-photo-1437267.jpeg",
-      },
-      // Add other menu items here...
-    ],
+    data: MENU_ITEMS.map((m) => ({
+      name: m.name,
+      description: m.description,
+      price: m.price,
+      imageUrl: m.imageUrl,
+    })),
   });
+  console.log(`Seeded ${MENU_ITEMS.length} menu items.`);
 }
 
 main()
